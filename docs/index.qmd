@@ -26,6 +26,7 @@ library(kableExtra)
 library(tableone)
 library(expss)
 library(papaja)
+library(ggpubr)
 knitr::opts_chunk$set(
   tidy=FALSE,     # display code as typed
   size="small")   # slightly smaller font for code
@@ -178,6 +179,20 @@ climateData_HUN<- climateData_HUN %>%
     municipality==  "other" ~"Rural"
  
   ))
+
+## Score climate change event exposure 
+climateData_HUN <- climateData_HUN %>%
+  mutate(direct_exposure = rowSums(select(., c(wildfire:flood))))
+
+climateData_CL <- climateData_CL %>%
+  mutate(direct_exposure = rowSums(select(., c(wildfire:flood))))
+
+climateData_AUS_2020 <- climateData_AUS_2020 %>%
+  mutate(direct_exposure = rowSums(select(., c(wildfire:flood))))
+
+climateData_AUS_2022 <- climateData_AUS_2022 %>%
+  mutate(direct_exposure = rowSums(select(., c(wildfire:flood)))-4)
+
 
 ```
 
@@ -335,11 +350,11 @@ climateData_AUS_2022$brs_mean <- brs_AU_22_scores$scores[,1]
 
 ## Combine datasets for analyses 
 
-hun_selected <- select(climateData_HUN, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score)
+hun_selected <- select(climateData_HUN, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
 
-cl_selected <- select(climateData_CL, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score)
+cl_selected <- select(climateData_CL, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
 
-au_22_selected<- select(climateData_AUS_2022, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score)
+au_22_selected<- select(climateData_AUS_2022, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
 
 
 hun_selected$country <- "hungary"
@@ -602,6 +617,68 @@ tab7 %>%
 
 tab8 %>%
   kable(caption = "Estimated marginal means contrast table for FAS differences between countries, controlling for age. Tukey's method is used for multiple comparisons.") %>%
+  kable_styling()
+
+```
+
+
+## Exposure to climate-related events 
+
+Is direct exposure to climate-related events (wildfire, smoke, drought, flood) related to climate change anxiety? Yes, there is a small but significant association, $r = 0.15$
+
+```{r scatter plot for experience of climate change, echo = FALSE, warning=FALSE}
+exposure_scatter <- ggscatter(all_data, x = 'direct_exposure', y = 'ccas_mean',
+          color = 'darkred', shape = 21, size = 1, 
+          add = 'reg.line', conf.int = TRUE, cor.coef = TRUE, 
+          cor.coeff.args = list(method = "spearman", label.x = 1, label.sep = "\n")) + xlab ('Direct exposure to climate change events') + ylab('Mean climate change anxiety score')
+
+exposure_scatter
+```
+
+## Difference between countries on exposure to climate-related events
+
+Are there differences in the number of climate-related events the participants were exposed to between the countries? Yes, Australians were exposed to many more direct consequences of climate change than Hungarian or Chilean participants. 
+
+```{r exposure differences plot, echo=FALSE, warning=FALSE}
+exposure_mean_plot <- ggplot(all_data, aes(x = country, y = direct_exposure, fill = 	country)) +
+  geom_rain(rain.side = 'l', alpha = .7) + scale_fill_brewer(palette = 'Set1', guide = 'none')+ylab('Direct exposure to climate events') + theme_classic()
+
+exposure_mean_plot
+```
+
+
+
+```{r exposure ANOVA, echo = FALSE, include = FALSE}
+
+## ANOVA for exposure
+
+exposure_res<- aov_ez(id = "id", dv = "direct_exposure",
+              between = c("country"),
+              covariate = c("age_c"), factorize = FALSE,
+              data = all_data)
+
+
+means_exposure <- emmeans(exposure_res, "country", contr = "pairwise")
+exposure_res_f <- apa_print(exposure_res)
+tab9 <- as.data.frame(exposure_res_f$table)
+tab10 <- as.data.frame(means_exposure$emmeans)
+tab11 <- as.data.frame(means_exposure$contrasts)
+
+```
+
+```{r exposure tables, echo = FALSE}
+tab9 %>%
+  kable(caption = "ANOVA table for differences between countries on direct exposure to climate-related events, controlling for age") %>%
+  kable_styling()
+
+
+
+tab10 %>%
+  kable(caption = "Estimated marginal means table for exposure differences between countries, controlling for age.") %>%
+  kable_styling()
+
+tab11 %>%
+  kable(caption = "Estimated marginal means contrast table for exposure differences between countries, controlling for age. Tukey's method is used for multiple comparisons.") %>%
   kable_styling()
 
 ```
