@@ -164,7 +164,7 @@ climateData_AUS_2022 <- climateData_AUS_2022 %>%
     municipality== 1 ~ "Urban",
     municipality== 2 ~ "Semi-urban"
  
-  ))
+  )) # Note - I think the original dataset has more cetgories 
 
 climateData_HUN<- climateData_HUN %>%
   mutate(municipality_recoded = case_when(
@@ -527,6 +527,7 @@ TBA
 
 ### CCAS mean
 
+There were significant differences between countries on climate change anxiety - Hungarian participants were lower than Australia or Chile on mean CCAS scores, but Australia and Chile were not significantly different. 
 
 ```{r CCAS differences plot, echo=FALSE}
 ccas_mean_plot <- ggplot(all_data, aes(x = country, y = ccas_mean, fill = 	country)) +
@@ -560,6 +561,47 @@ tab5 %>%
 
 tab6 %>%
   kable(caption = "Estimated marginal means contrast table for CCAS mean differences between countries, controlling for age. Tukey's method is used for multiple comparisons.") %>%
+  kable_styling()
+
+```
+
+## FAS scores
+
+The Australian sample scored somewhat lower on the Family Affluence Scale, possibly because this was a panel sample rather than a student sample. 
+
+
+```{r FAS differences plot, echo=FALSE, warning=FALSE}
+fas_mean_plot <- ggplot(all_data, aes(x = country, y = fas_score, fill = 	country)) +
+  geom_rain(rain.side = 'l', alpha = .7) + scale_fill_brewer(palette = 'Set1', guide = 'none')+ylab('FAS score') + theme_classic()
+
+fas_mean_plot
+```
+
+
+```{r FAS ANOVA, echo = FALSE, include = FALSE}
+
+## ANOVA for CCAS mean
+
+fas_res<- aov_ez(id = "id", dv = "fas_score",
+              between = c("country"),
+              covariate = c("age_c"), factorize = FALSE,
+              data = all_data)
+
+
+means_fas <- emmeans(fas_res, "country", contr = "pairwise")
+fas_res_f <- apa_print(fas_res)
+tab7 <- as.data.frame(fas_res_f$table)
+tab8 <- as.data.frame(means_fas$contrasts)
+
+```
+
+```{r FAS means, echo = FALSE}
+tab7 %>%
+  kable(caption = "ANOVA table for Family Affluence Scale score differences between countries, controlling for age") %>%
+  kable_styling()
+
+tab8 %>%
+  kable(caption = "Estimated marginal means contrast table for FAS differences between countries, controlling for age. Tukey's method is used for multiple comparisons.") %>%
   kable_styling()
 
 ```

@@ -761,6 +761,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="differences-between-countries">Differences between countries</h2>
 <section id="ccas-mean" class="level3">
 <h3 class="anchored" data-anchor-id="ccas-mean">CCAS mean</h3>
+<p>There were significant differences between countries on climate change anxiety - Hungarian participants were lower than Australia or Chile on mean CCAS scores, but Australia and Chile were not significantly different.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -850,6 +851,98 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 </section>
+</section>
+<section id="fas-scores" class="level2">
+<h2 class="anchored" data-anchor-id="fas-scores">FAS scores</h2>
+<p>The Australian sample scored somewhat lower on the Family Affluence Scale, possibly because this was a panel sample rather than a student sample.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/FAS%20differences%20plot-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>ANOVA table for Family Affluence Scale score differences between countries, controlling for age</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">term</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">estimate</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">conf.int</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">statistic</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">df</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">df.residual</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Country</td>
+<td style="text-align: left;">.054</td>
+<td style="text-align: left;">[.039, .071]</td>
+<td style="text-align: left;">58.41</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">2031</td>
+<td style="text-align: left;">&lt; .001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Age c</td>
+<td style="text-align: left;">.021</td>
+<td style="text-align: left;">[.012, .032]</td>
+<td style="text-align: left;">43.14</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">2031</td>
+<td style="text-align: left;">&lt; .001</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Estimated marginal means contrast table for FAS differences between countries, controlling for age. Tukey's method is used for multiple comparisons.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">contrast</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">estimate</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">SE</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">df</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">t.ratio</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">australia_22 - chile</td>
+<td style="text-align: right;">-0.8811809</td>
+<td style="text-align: right;">0.1316111</td>
+<td style="text-align: right;">2031</td>
+<td style="text-align: right;">-6.695340</td>
+<td style="text-align: right;">0.0000000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">australia_22 - hungary</td>
+<td style="text-align: right;">-1.1243809</td>
+<td style="text-align: right;">0.1076399</td>
+<td style="text-align: right;">2031</td>
+<td style="text-align: right;">-10.445758</td>
+<td style="text-align: right;">0.0000000</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">chile - hungary</td>
+<td style="text-align: right;">-0.2432000</td>
+<td style="text-align: right;">0.1329008</td>
+<td style="text-align: right;">2031</td>
+<td style="text-align: right;">-1.829937</td>
+<td style="text-align: right;">0.1600828</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
 </section>
 
 </main>
