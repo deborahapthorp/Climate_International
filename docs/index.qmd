@@ -82,6 +82,15 @@ climateData_AUS_2020 <- climateData_AUS_2020 %>% rename_at('municipiality', ~'mu
 
 climateData_AUS_2022 <- climateData_AUS_2022 %>% rename_at('municipiality', ~'municipality')
 
+# Rename items in AUS PDS scale
+#climateData_AUS_2022 <- climateData_AUS_2022 %>% rename_at(
+ # c('pds1', 'pds2', 'pds3', 'pds4', 'pds5', 
+#'pds7', 'pds8', 'pds9', 'pds10', 'pds11', 
+#'pds12', 'pds13', 'pds14', 'pds15', 'pds16', 'pds17', 'pds18', 'pds19'), 
+#~c('pds17', 'pds15', 'pds16', 'pds18', 'pds19',
+ #  'pds3', 'pds1', 'pds2', 'pds4', 'pds5', 
+  # 'pds11', 'pds12', 'pds13', 'pds14', 'pds10', 'pds7', 'pds8', 'pds9'))
+
 # The HEAS was administered in Chile on a 0–3 scale, following the original questionnaire and the Spanish validation.
 # In Hungary, the same items were administered on a 1–4 scale.
 
@@ -271,11 +280,12 @@ climateData_HUN$ccas_experience <- ccas_scores_HUN$ccas_experience
 # keys_pds_geo <- c(1, 1, 1, 1, -1, -1) # geographic distance - items 1:6
 keys_pds_geo <- c(1, 1, 1, -1) # geographic distance - items 1, 2, 3, 5
 #keys_pds_temp <- c(-1, -1, -1, 1, -1, -1, 1, 1) # temporal distance - items 7:14
-keys_pds_temp <- c(-1, -1, -1,  1) # temporal distance - items 7, 8, 9, 14
-keys_pds_soc <- c(-1, -1, -1, 1, 1) # social distance - items 15:19
-## Chile only has 15 and 19, but the paper lists 15 and 16 as the items that remained in the scale... 
-keys_pds_unc <- c(1, 1, 1, -1, 1, -1, 1) # uncertainty - items 20:26 - HUN only has 20:25
-
+keys_pds_temp <- c(-1, -1, -1,  1) # temporal distance - items 7, 8, 9, 26
+# keys_pds_soc <- c(-1, -1, -1, 1, 1) # social distance - items 14:18
+## Chile only has 15 and 19, but the paper lists 15 and 16 as the items that remained in the scale... ah, mystery solved, should be 14 and 15 
+keys_pds_soc <- c(-1, -1)
+#keys_pds_unc <- c(1, 1, 1, -1, 1, -1, 1) # uncertainty - items 20:26 - HUN only has 20:25. Update, should be 19:24
+keys_pds_unc <- c(1, 1, 1, -1, 1, -1) # uncertainty - items 20:26 - HUN only has 20:25. Update, should be 19:24
 
 pds_HUN_geo <- select(climateData_HUN , pds1:pds3, pds5) #each number refers to the column
 pds_HUN_geo_scores <- scoreItems(keys_pds_geo, pds_HUN_geo, impute = "none")
@@ -295,31 +305,64 @@ pds_AU_22_geo_scores <- scoreItems(keys_pds_geo, pds_AU_22_geo)
 climateData_AUS_2022$pds_geo <- pds_AU_22_geo_scores$scores[,1]
 
 
-## Temporal distance
+## Temporal distance - this is a mess right now! 
 
 ###  Hungary
-pds_HUN_temp <- select(climateData_HUN , pds7, pds8, pds9, pds14)
+pds_HUN_temp <- select(climateData_HUN , pds7, pds8, pds9, pds26)
 pds_HUN_temp_scores <- scoreItems(keys_pds_temp, pds_HUN_temp, impute = "none")
 climateData_HUN$pds_temp <- pds_HUN_temp_scores$scores[,1]
 
 
 ### Chile
-pds_CL_temp <- select(climateData_CL , pds7, pds8, pds9, pds14)
+pds_CL_temp <- select(climateData_CL , pds7, pds8, pds9, pds26)
 pds_CL_temp_scores <- scoreItems(keys_pds_temp, pds_CL_temp, impute = "none")
 climateData_CL$pds_temp <- pds_CL_temp_scores$scores[,1]
 
 ### Australia 2020
 
-pds_AU_20_temp <- select(climateData_AUS_2020 , pds7, pds8, pds9, pds14)
+pds_AU_20_temp <- select(climateData_AUS_2020 , pds7, pds8, pds9, pds26)
 pds_AU_20_temp_scores <- scoreItems(keys_pds_temp, pds_AU_20_temp, impute = "none")
 climateData_AUS_2020$pds_temp <- pds_AU_20_temp_scores$scores[,1]
 
 ### Australia 2022
 
-pds_AU_22_temp <- select(climateData_AUS_2022 , pds7, pds8, pds9, pds14)
+pds_AU_22_temp <- select(climateData_AUS_2022 , pds7, pds8, pds9, pds26)
 pds_AU_22_temp_scores <- scoreItems(keys_pds_temp, pds_AU_22_temp, impute = "none")
 climateData_AUS_2022$pds_temp <- pds_AU_22_temp_scores$scores[,1]
 
+
+## Social distance 
+
+###  Hungary
+pds_HUN_soc <- select(climateData_HUN , pds14, pds15)
+pds_HUN_soc_scores <- scoreItems(keys_pds_soc, pds_HUN_soc, impute = "none")
+climateData_HUN$pds_soc <- pds_HUN_soc_scores$scores[,1]
+
+
+### Chile
+pds_CL_soc <- select(climateData_CL , pds14, pds15)
+pds_CL_soc_scores <- scoreItems(keys_pds_soc, pds_CL_soc, impute = "none")
+climateData_CL$pds_soc <- pds_CL_soc_scores$scores[,1]
+
+
+## Australia 2022
+
+pds_AU_22_soc <- select(climateData_AUS_2022 , pds14, pds15)
+pds_AU_22_soc_scores <- scoreItems(keys_pds_soc, pds_AU_22_soc, impute = "none")
+climateData_AUS_2022$pds_soc <- pds_AU_22_soc_scores$scores[,1]
+
+## Uncertainty - Australia doesn't have this scale
+
+###  Hungary
+pds_HUN_unc <- select(climateData_HUN , pds19, pds20, pds21, pds22, pds23, pds24)
+pds_HUN_unc_scores <- scoreItems(keys_pds_unc, pds_HUN_unc, impute = "none")
+climateData_HUN$pds_unc <- pds_HUN_unc_scores$scores[,1]
+
+
+###  Chile
+pds_CL_unc <- select(climateData_CL , pds19, pds20, pds21, pds22, pds23, pds24)
+pds_CL_unc_scores <- scoreItems(keys_pds_unc, pds_CL_unc, impute = "none")
+climateData_CL$pds_unc <- pds_CL_unc_scores$scores[,1]
 
 ## Nature relatedness scale (NRS-6)
 
@@ -327,19 +370,19 @@ climateData_AUS_2022$pds_temp <- pds_AU_22_temp_scores$scores[,1]
 keys_nrs <-  rep(1, 6)
 
 nrs_CL <- select(climateData_CL , nrs1:nrs6) 
-nrs_CL_scores <- scoreItems(keys_nrs, nrs_CL)
+nrs_CL_scores <- scoreItems(keys_nrs, nrs_CL, impute = 'none')
 nrs_CL_alpha <- nrs_CL_scores$alpha[,1]
 
 climateData_CL$nrs_mean <- nrs_CL_scores$scores[,1] # dataset already has these, but now we've scored everything properly
 
 nrs_HUN <- select(climateData_HUN , nrs1:nrs6) 
-nrs_HUN_scores <- scoreItems(keys_nrs, nrs_HUN)
+nrs_HUN_scores <- scoreItems(keys_nrs, nrs_HUN, impute = 'none')
 nrs_HUN_alpha <- nrs_HUN_scores$alpha[,1]
 
 climateData_HUN$nrs_mean <- nrs_HUN_scores$scores[,1] # dataset already has these, but now we've scored everything properly
 
 nrs_AU_20 <- select(climateData_AUS_2020 , nrs1:nrs6) 
-nrs_AU_20_scores <- scoreItems(keys_nrs, nrs_AU_20)
+nrs_AU_20_scores <- scoreItems(keys_nrs, nrs_AU_20, impute = 'none')
 nrs_AU_20_alpha <- nrs_AU_20_scores$alpha[,1]
 
 climateData_AUS_2020$nrs_mean <- nrs_AU_20_scores$scores[,1] # dataset already has these, but now we've scored everything properly
@@ -348,17 +391,30 @@ climateData_AUS_2020$nrs_mean <- nrs_AU_20_scores$scores[,1] # dataset already h
 
 keys_brs <-  c(1, -1, 1, -1,-1)
 brs_AU_20 <- select(climateData_AUS_2020 , brs1, brs2, brs3, brs4, brs6) 
-brs_AU_20_scores <- scoreItems(keys_brs, brs_AU_20)
+brs_AU_20_scores <- scoreItems(keys_brs, brs_AU_20, impute = 'none')
 brs_AU_20_alpha <- brs_AU_20_scores$alpha[,1]
 
 climateData_AUS_2020$brs_mean <- brs_AU_20_scores$scores[,1]
 
 brs_AU_22 <- select(climateData_AUS_2022 , brs1, brs2, brs3, brs4, brs6) 
-brs_AU_22_scores <- scoreItems(keys_brs, brs_AU_22)
+brs_AU_22_scores <- scoreItems(keys_brs, brs_AU_22, impute = 'none')
 brs_AU_22_alpha <- brs_AU_22_scores$alpha[,1]
 
 climateData_AUS_2022$brs_mean <- brs_AU_22_scores$scores[,1]
 
+
+brs_HUN <- select(climateData_HUN , brs1, brs2, brs3, brs4, brs6) 
+brs_HUN_scores <- scoreItems(keys_brs, brs_HUN, impute = 'none')
+brs_HUN_alpha <- brs_HUN_scores$alpha[,1]
+
+climateData_HUN$brs_mean <- brs_HUN_scores$scores[,1]
+
+brs_CL <- select(climateData_CL , brs1, brs2, brs3, brs4, brs6) 
+brs_CL_scores <- scoreItems(keys_brs, brs_CL, impute = 'none')
+brs_CL_alpha <- brs_CL_scores$alpha[,1]
+
+climateData_CL$brs_mean <- brs_CL_scores$scores[,1]
+## Combine datasets for analyses 
 ## Combine datasets for analyses 
 
 hun_selected <- select(climateData_HUN, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
@@ -693,3 +749,5 @@ tab11 %>%
   kable_styling()
 
 ```
+
+
