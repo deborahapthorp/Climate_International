@@ -107,33 +107,6 @@ window.Quarto = {
 </header>
 
 
-<div class="cell">
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in min(x, na.rm = TRUE): no non-missing arguments to min; returning Inf</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in max(x, na.rm = TRUE): no non-missing arguments to max; returning
--Inf</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in scoreItems(keys_pds_temp, pds_AU_20_temp, impute = "none"): Item=
-pds26 had no variance and was deleted from the data and the keys.</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in min(x, na.rm = TRUE): no non-missing arguments to min; returning Inf</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in max(x, na.rm = TRUE): no non-missing arguments to max; returning
--Inf</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>Warning in scoreItems(keys_pds_temp, pds_AU_22_temp, impute = "none"): Item=
-pds26 had no variance and was deleted from the data and the keys.</code></pre>
-</div>
-<div class="cell-output cell-output-stderr">
-<pre><code>In smc, smcs &lt; 0 were set to .0</code></pre>
-</div>
-</div>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
 <p>This project combines survey data from young people aged 16 - 26 from Chile, Hungary, and two different time points in Australia (2020 and 2022). The surveys covered demographics (age, gender, employment status, family status, number of people living in the household, number of children, subjective financial situation compared to the national average, family affluence scale, and type of municipality lived in ), and a number of questionnaires - not completely even across samples, but including the Climate Change Anxiety Scale (CCAS), the Depression, Anxiety and Stress Scale (DASS-21), the Psychological Distance Scale (PDS), the Hogg Eco-Anxiety Scale (HEAS-13), and the Brief Resilience Scale (BRS). There is also the Nature Relatedness Scale (NR-6) and the 5-item WHO Well-being Questionnaire for some of the samples only. There were also some open-ended questions and some about direct experiences of climate change events.</p>
@@ -1135,6 +1108,139 @@ pds26 had no variance and was deleted from the data and the keys.</code></pre>
 <td style="text-align: right;">2031</td>
 <td style="text-align: right;">0.4689142</td>
 <td style="text-align: right;">0.8858895</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="differences-in-the-experience-subscale-of-the-ccas" class="level2">
+<h2 class="anchored" data-anchor-id="differences-in-the-experience-subscale-of-the-ccas">Differences in the Experience subscale of the CCAS</h2>
+<p>Interestingly, we wondered if these differences would be mirrored in the Experience subscale of the CCAS. There were also differences here, but the pattern was quite different! There is a much smaller effect size, and Australia is slightly but significantly lower than Chile, though Hungary is lower than both.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/experience%20differences%20plot-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>ANOVA table for differences between countries on perceived experience of climate-related events, controlling for age</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">term</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">estimate</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">conf.int</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">statistic</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">df</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">df.residual</th>
+<th style="text-align: left;" data-quarto-table-cell-role="th">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Country</td>
+<td style="text-align: left;">.023</td>
+<td style="text-align: left;">[.013, .033]</td>
+<td style="text-align: left;">26.73</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">2314</td>
+<td style="text-align: left;">&lt; .001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Age c</td>
+<td style="text-align: left;">.020</td>
+<td style="text-align: left;">[.012, .031]</td>
+<td style="text-align: left;">47.64</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">2314</td>
+<td style="text-align: left;">&lt; .001</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Estimated marginal means table for perceived experience of climate change differences between countries, controlling for age.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">country</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">emmean</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">SE</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">df</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">lower.CL</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">upper.CL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">australia_22</td>
+<td style="text-align: right;">2.510488</td>
+<td style="text-align: right;">0.0362992</td>
+<td style="text-align: right;">2314</td>
+<td style="text-align: right;">2.439306</td>
+<td style="text-align: right;">2.581671</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">chile</td>
+<td style="text-align: right;">2.819867</td>
+<td style="text-align: right;">0.0535422</td>
+<td style="text-align: right;">2314</td>
+<td style="text-align: right;">2.714871</td>
+<td style="text-align: right;">2.924863</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">hungary</td>
+<td style="text-align: right;">2.362767</td>
+<td style="text-align: right;">0.0329756</td>
+<td style="text-align: right;">2314</td>
+<td style="text-align: right;">2.298102</td>
+<td style="text-align: right;">2.427432</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Estimated marginal means contrast table for perceived experience of climate change differences between countries, controlling for age. Tukey's method is used for multiple comparisons.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;" data-quarto-table-cell-role="th">contrast</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">estimate</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">SE</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">df</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">t.ratio</th>
+<th style="text-align: right;" data-quarto-table-cell-role="th">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">australia_22 - chile</td>
+<td style="text-align: right;">-0.3093787</td>
+<td style="text-align: right;">0.0650557</td>
+<td style="text-align: right;">2314</td>
+<td style="text-align: right;">-4.755599</td>
+<td style="text-align: right;">0.0000063</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">australia_22 - hungary</td>
+<td style="text-align: right;">0.1477215</td>
+<td style="text-align: right;">0.0494367</td>
+<td style="text-align: right;">2314</td>
+<td style="text-align: right;">2.988092</td>
+<td style="text-align: right;">0.0079816</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">chile - hungary</td>
+<td style="text-align: right;">0.4571002</td>
+<td style="text-align: right;">0.0626638</td>
+<td style="text-align: right;">2314</td>
+<td style="text-align: right;">7.294484</td>
+<td style="text-align: right;">0.0000000</td>
 </tr>
 </tbody>
 </table>
