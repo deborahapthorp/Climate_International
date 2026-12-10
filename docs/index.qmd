@@ -14,19 +14,17 @@ library(ggrain)
 library(raincloudplots)
 library(afex)
 library(emmeans)
-library(tidyverse)
-library(ggplot2)
-library(janitor)
 library(psych)
 library(ggrain)
 library(raincloudplots)
 library(afex)
-library(emmeans)
 library(kableExtra)
 library(tableone)
 library(expss)
 library(papaja)
 library(ggpubr)
+library(lm.beta)
+library(datawizard)
 knitr::opts_chunk$set(
   tidy=FALSE,     # display code as typed
   size="small")   # slightly smaller font for code
@@ -69,10 +67,10 @@ load(file = "climateData_AUS_2020.Rdata")
 load(file = "climateData_AUS_2022.Rdata")
 
 climateData_CL <- climateData_CL %>%
-    mutate(across(dass1:dass21, ~  . *.8)) # correct DASS scoring 
+    mutate(across(dass1:dass21, ~  . *.75)) # correct DASS scoring 
 
 climateData_CL <- climateData_CL %>%
-  mutate(across(dass_mean:dass_stress, ~  . *.8)) # correct DASS scoring 
+  mutate(across(dass_mean:dass_stress, ~  . *.75)) # correct DASS scoring 
 
 climateData_HUN <- climateData_HUN %>% rename_at('municipiality', ~'municipality')
 
@@ -82,14 +80,6 @@ climateData_AUS_2020 <- climateData_AUS_2020 %>% rename_at('municipiality', ~'mu
 
 climateData_AUS_2022 <- climateData_AUS_2022 %>% rename_at('municipiality', ~'municipality')
 
-# Rename items in AUS PDS scale
-#climateData_AUS_2022 <- climateData_AUS_2022 %>% rename_at(
- # c('pds1', 'pds2', 'pds3', 'pds4', 'pds5', 
-#'pds7', 'pds8', 'pds9', 'pds10', 'pds11', 
-#'pds12', 'pds13', 'pds14', 'pds15', 'pds16', 'pds17', 'pds18', 'pds19'), 
-#~c('pds17', 'pds15', 'pds16', 'pds18', 'pds19',
- #  'pds3', 'pds1', 'pds2', 'pds4', 'pds5', 
-  # 'pds11', 'pds12', 'pds13', 'pds14', 'pds10', 'pds7', 'pds8', 'pds9'))
 
 # The HEAS was administered in Chile on a 0–3 scale, following the original questionnaire and the Spanish validation.
 # In Hungary, the same items were administered on a 1–4 scale.
@@ -174,7 +164,7 @@ climateData_AUS_2022 <- climateData_AUS_2022 %>%
     municipality== 1 ~ "Urban",
     municipality== 2 ~ "Semi-urban"
  
-  )) # Note - I think the original dataset has more cetgories 
+  )) # Note - I think the original dataset has more categories 
 
 climateData_HUN<- climateData_HUN %>%
   mutate(municipality_recoded = case_when(
@@ -188,6 +178,7 @@ climateData_HUN<- climateData_HUN %>%
     municipality==  "other" ~"Rural"
  
   ))
+
 
 ## Score climate change event exposure 
 climateData_HUN <- climateData_HUN %>%
@@ -365,6 +356,20 @@ all_data$id <- create_unique_ids(nrow(all_data), seed = 23)
 all_data$age_c <- all_data$age - mean(all_data$age, na.rm = TRUE)
 
 all_data$dass_mean<- suppressWarnings(as.numeric(all_data$dass_mean))
+
+all_data$gender <- unlist(all_data$gender) # correct that it's a list 
+
+all_data<- all_data %>%
+  mutate(gender = case_when(
+    gender== "1" ~ "Female",
+    gender== "2" ~ "Male",
+    gender==  "3" ~"Other" ,
+    gender==  "4" ~"Other",
+    gender == "3 (Genero fluido)" ~ "Other", 
+    gender == "3 (No binario)" ~ "Other"
+ 
+  ))
+
 
 ```
 
@@ -705,6 +710,94 @@ tab13 %>%
 
 tab14 %>%
   kable(caption = "Estimated marginal means contrast table for perceived experience of climate change differences between countries, controlling for age. Tukey's method is used for multiple comparisons.") %>%
+  kable_styling()
+
+```
+
+
+## Hypothesis testing 
+
+**H1: Higher levels of eco-anxiety will be associated with higher levels of depression, anxiety, and stress symptoms across countries.**
+
+For this, initially I just analysed the mean DASS score, using it to predict eco-anxiety as measured by the CCAS mean score. I centred the continuous data, and I also included the interaction between DASS scores and country, to investigate whether the relationship differed across countries, controlling for age and gender. The results show that H1 is supported: higher rates of distress are associated with higher levels of climate anxiety, after controlling for age, gender, and country of residence, and the differences between countries on climate anxiety remain after controlling for psychological distress, age and gender. In addition, the interaction shows that the association between psychological distress and climate anxiety is significantly weaker in both Hungary and Chile compared to Australia.
+
+I am not sure whether you intended this analysis to have the DASS as the outcome variable - but since you mentioned depression, anxiety and stress separately, I wanted to set the analysis up so that these could be included as separate predictors. They may, however, be too highly correlated for that. I could also look at the CCAS subscales separately if needed. 
+
+
+```{r hypothesis 1, echo = FALSE, include=FALSE}
+all_data_c <- center(all_data, exclude = c("gender", "country", "id") ) # center data for analyses
+
+hyp1 <- glm(ccas_mean~ country + dass_mean + age + gender + dass_mean*country, family = gaussian, data = all_data_c)
+
+apa_hyp1 <- apa_print(hyp1)
+
+hyp1_summary <- summary(hyp1)
+coeff_table_hyp1 <- as.data.frame(hyp1_summary$coefficients)
+
+sb1 <- lm.beta(hyp1)
+
+beta <- as.data.frame(sb1$standardized.coefficients)
+
+tab_hyp1 <- cbind(beta, coeff_table_hyp1)
+
+colnames(tab_hyp1) <- c("Standardized Beta", "Beta", "Standard Error", "t value", "p value")
+
+```
+
+
+
+
+```{r table for regression, echo = FALSE}
+
+tabReg <- subset(apa_hyp1$table, select = -term)
+
+tabReg <- tabReg %>%
+        mutate(`Standardised Beta` =round(tab_hyp1$`Standardized Beta`, digits = 2),
+              .before=estimate)
+rownames(tabReg) <- c("Intercept", "Country - Chile", "Country - Hungary", "DASS mean", "Age", "Gender - Male", "Gender - Other", "Chile * DASS mean", "Hungary * DASS mean")
+
+tabReg %>%
+  kable(caption = "Coefficients for the multiple regression model of psychological distress on climate anxiety as measured by the Climate Change Anxiety scale") %>%
+  kable_styling()
+
+```
+
+**H2: Psychological resilience will buffer the association between eco-anxiety and depression, anxiety, and stress symptoms, such that the positive association between eco-anxiety and mental-health symptoms will be weaker at higher levels of resilience.**
+
+We measured resilience using the Brief Resilience Scale. 
+
+```{r hypothesis 2, echo = FALSE, include=FALSE}
+
+hyp2 <- glm(ccas_mean~ country + dass_mean + age + gender + dass_mean*brs_mean, family = gaussian, data = all_data_c)
+
+apa_hyp2 <- apa_print(hyp2)
+
+hyp2_summary <- summary(hyp2)
+coeff_table_hyp2 <- as.data.frame(hyp2_summary$coefficients)
+
+sb2 <- lm.beta(hyp2)
+
+beta <- as.data.frame(sb2$standardized.coefficients)
+
+tab_hyp2 <- cbind(beta, coeff_table_hyp2)
+
+colnames(tab_hyp2) <- c("Standardized Beta", "Beta", "Standard Error", "t value", "p value")
+
+```
+
+
+
+```{r table for regression 2, echo = FALSE}
+
+tabReg2 <- subset(apa_hyp2$table, select = -term)
+
+tabReg2 <- tabReg2 %>%
+        mutate(`Standardised Beta` =round(tab_hyp2$`Standardized Beta`, digits = 2),
+              .before=estimate)
+rownames(tabReg2) <- c("Intercept", "Country - Chile", "Country - Hungary", "DASS mean", "Age", "Gender - Male", "Gender - Other", "BRS mean", "DASS mean * BRS mean")
+
+tabReg2 %>%
+  kable(caption = "Coefficients for the multiple regression model of psychological distress on climate anxiety, and its interaction with resilience") %>%
   kable_styling()
 
 ```
