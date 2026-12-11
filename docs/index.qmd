@@ -25,6 +25,7 @@ library(papaja)
 library(ggpubr)
 library(lm.beta)
 library(datawizard)
+library(interactions)
 knitr::opts_chunk$set(
   tidy=FALSE,     # display code as typed
   size="small")   # slightly smaller font for code
@@ -71,6 +72,9 @@ climateData_CL <- climateData_CL %>%
 
 climateData_CL <- climateData_CL %>%
   mutate(across(dass_mean:dass_stress, ~  . *.75)) # correct DASS scoring 
+
+climateData_CL <- subset(climateData_CL, select = -c(dass_depression, dass_anxiety, dass_stress)) # We are going to rescore these
+
 
 climateData_HUN <- climateData_HUN %>% rename_at('municipiality', ~'municipality')
 
@@ -264,8 +268,42 @@ climateData_HUN$ccas_experience <- ccas_scores_HUN$ccas_experience
 
 # cbind would be quicker, but some datasets already have the variables
 
-## Nature relatedness scale (NRS-6)
 
+## Score DASS
+score_dass <- function (dataset){
+  keys_dass_total <-  rep(1, 21)
+  keys_dass_dep <- rep(1,7)
+  keys_dass_anx <- rep(1,7)
+  keys_dass_stress <- rep(1,7)
+
+  
+  dass_total_scale <- select(dataset , dass1:dass21) 
+  dass_total_scores <- scoreItems(keys_dass_total, dass_total_scale, impute = "med", totals = TRUE)
+  dass_total<- dass_total_scores$scores[,1]*2
+  
+  dass_dep_scale <- select(dataset, dass3, dass5, dass10, dass13, dass16, dass17, dass21) 
+  dass_dep_scores <- scoreItems(keys_dass_dep, dass_dep_scale, impute = "med", totals = TRUE)
+  dass_depression <- dass_dep_scores$scores[,1]*2
+  
+  dass_anx_scale <- select(dataset , dass2, dass4, dass7, dass9, dass15, dass19, dass20) 
+  dass_anx_scores <- scoreItems(keys_dass_anx, dass_anx_scale, impute = "med", totals = TRUE)
+  dass_anxiety <- dass_anx_scores$scores[,1]*2
+  
+  dass_stress_scale <- select(dataset , dass1, dass6, dass8, dass11, dass12, dass14, dass18) 
+  dass_stress_scores <- scoreItems(keys_dass_stress, dass_stress_scale, impute = "med", totals = TRUE)
+  dass_stress <- dass_stress_scores$scores[,1]*2
+  
+  dass_all <- data.frame(dass_total, dass_depression, dass_anxiety, dass_stress)
+  
+  return (dass_all)}
+## Nature relatedness scale (NRS-6)
+dass_scores_AU <- score_dass(climateData_AUS_2022)
+dass_scores_CL <- score_dass(climateData_CL)
+dass_scores_HUN <- score_dass(climateData_HUN)
+
+climateData_AUS_2022 <- cbind(climateData_AUS_2022, dass_scores_AU)
+climateData_CL <- cbind(climateData_CL, dass_scores_CL)
+climateData_HUN <- cbind(climateData_HUN, dass_scores_HUN)
 
 keys_nrs <-  rep(1, 6)
 
@@ -304,13 +342,13 @@ climateData_AUS_2022$brs_mean <- brs_AU_22_scores$scores[,1]
 
 
 brs_HUN <- select(climateData_HUN , brs1, brs2, brs3, brs4, brs6) 
-brs_HUN_scores <- scoreItems(keys_brs, brs_HUN, impute = 'none')
+brs_HUN_scores <- scoreItems(keys_brs, brs_HUN, impute = 'med')
 brs_HUN_alpha <- brs_HUN_scores$alpha[,1]
 
 climateData_HUN$brs_mean <- brs_HUN_scores$scores[,1]
 
 brs_CL <- select(climateData_CL , brs1, brs2, brs3, brs4, brs6) 
-brs_CL_scores <- scoreItems(keys_brs, brs_CL, impute = 'none')
+brs_CL_scores <- scoreItems(keys_brs, brs_CL, impute = 'med')
 brs_CL_alpha <- brs_CL_scores$alpha[,1]
 
 climateData_CL$brs_mean <- brs_CL_scores$scores[,1]
@@ -318,11 +356,11 @@ climateData_CL$brs_mean <- brs_CL_scores$scores[,1]
 
 ## Combine datasets for analyses 
 
-hun_selected <- select(climateData_HUN, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
+hun_selected <- select(climateData_HUN, age, gender, dass_total, dass_depression, dass_anxiety, dass_stress, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
 
-cl_selected <- select(climateData_CL, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
+cl_selected <- select(climateData_CL, age, gender, dass_total, dass_depression, dass_anxiety, dass_stress, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
 
-au_22_selected<- select(climateData_AUS_2022, age, gender, dass_mean, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
+au_22_selected<- select(climateData_AUS_2022, age, gender, dass_total, dass_depression, dass_anxiety, dass_stress, ccas_mean, ccas_cognitive, ccas_functional, ccas_experience, ccas_peb, brs_mean, fas_score, direct_exposure)
 
 
 hun_selected$country <- "hungary"
@@ -354,8 +392,6 @@ create_unique_ids <- function(n, seed_no = 1, char_len = 10){
 all_data$id <- create_unique_ids(nrow(all_data), seed = 23)
 
 all_data$age_c <- all_data$age - mean(all_data$age, na.rm = TRUE)
-
-all_data$dass_mean<- suppressWarnings(as.numeric(all_data$dass_mean))
 
 all_data$gender <- unlist(all_data$gender) # correct that it's a list 
 
@@ -727,7 +763,7 @@ I am not sure whether you intended this analysis to have the DASS as the outcome
 ```{r hypothesis 1, echo = FALSE, include=FALSE}
 all_data_c <- center(all_data, exclude = c("gender", "country", "id") ) # center data for analyses
 
-hyp1 <- glm(ccas_mean~ country + dass_mean + age + gender + dass_mean*country, family = gaussian, data = all_data_c)
+hyp1 <- glm(ccas_mean~ country + dass_total + age + gender + dass_total*country, family = gaussian, data = all_data_c)
 
 apa_hyp1 <- apa_print(hyp1)
 
@@ -754,7 +790,7 @@ tabReg <- subset(apa_hyp1$table, select = -term)
 tabReg <- tabReg %>%
         mutate(`Standardised Beta` =round(tab_hyp1$`Standardized Beta`, digits = 2),
               .before=estimate)
-rownames(tabReg) <- c("Intercept", "Country - Chile", "Country - Hungary", "DASS mean", "Age", "Gender - Male", "Gender - Other", "Chile * DASS mean", "Hungary * DASS mean")
+rownames(tabReg) <- c("Intercept", "Country - Chile", "Country - Hungary", "DASS total", "Age", "Gender - Male", "Gender - Other", "Chile * DASS mean", "Hungary * DASS total")
 
 tabReg %>%
   kable(caption = "Coefficients for the multiple regression model of psychological distress on climate anxiety as measured by the Climate Change Anxiety scale") %>%
@@ -764,11 +800,11 @@ tabReg %>%
 
 **H2: Psychological resilience will buffer the association between eco-anxiety and depression, anxiety, and stress symptoms, such that the positive association between eco-anxiety and mental-health symptoms will be weaker at higher levels of resilience.**
 
-We measured resilience using the Brief Resilience Scale. 
+We measured resilience using the Brief Resilience Scale. The analysis shows that there is, indeed, an interaction between resilience and DASS scores when predicting climate anxiety. However, the interaction was in the opposite direction than was predicted, meaning that the positive association between climate anxiety and mental health symptoms was slightly higher at higher levels of resilience. 
 
 ```{r hypothesis 2, echo = FALSE, include=FALSE}
 
-hyp2 <- glm(ccas_mean~ country + dass_mean + age + gender + dass_mean*brs_mean, family = gaussian, data = all_data_c)
+hyp2 <- glm(ccas_mean~ country + dass_total + age + gender + dass_total*brs_mean, family = gaussian, data = all_data_c)
 
 apa_hyp2 <- apa_print(hyp2)
 
@@ -794,10 +830,62 @@ tabReg2 <- subset(apa_hyp2$table, select = -term)
 tabReg2 <- tabReg2 %>%
         mutate(`Standardised Beta` =round(tab_hyp2$`Standardized Beta`, digits = 2),
               .before=estimate)
-rownames(tabReg2) <- c("Intercept", "Country - Chile", "Country - Hungary", "DASS mean", "Age", "Gender - Male", "Gender - Other", "BRS mean", "DASS mean * BRS mean")
+rownames(tabReg2) <- c("Intercept", "Country - Chile", "Country - Hungary", "DASS total", "Age", "Gender - Male", "Gender - Other", "BRS mean", "DASS total * BRS mean")
 
 tabReg2 %>%
   kable(caption = "Coefficients for the multiple regression model of psychological distress on climate anxiety, and its interaction with resilience") %>%
   kable_styling()
 
 ```
+
+
+```{r interaction plot, echo = FALSE}
+library(interactions)
+
+p <- interact_plot(hyp2, pred = dass_total, modx = brs_mean, plot.points = TRUE)
+
+p
+
+```
+
+
+Let's explore the subscales of the DASS a bit more, to see which of them has the strongest association with the CCAS. Interestingly, we see that depression is NOT associated with climate anxiety - only anxiety and stress. I have left out the interactions here as I didn't want to overcrowd the analysis. 
+
+
+```{r hypothesis 3, echo = FALSE, include=FALSE}
+
+
+hyp3 <- glm(ccas_mean~ country + dass_depression + dass_anxiety + dass_stress + age + gender, family = gaussian, data = all_data_c)
+
+apa_hyp3 <- apa_print(hyp3)
+
+hyp3_summary <- summary(hyp3)
+coeff_table_hyp3 <- as.data.frame(hyp3_summary$coefficients)
+
+sb3 <- lm.beta(hyp3)
+
+beta3 <- as.data.frame(sb3$standardized.coefficients)
+
+tab_hyp3 <- cbind(beta3, coeff_table_hyp3)
+
+colnames(tab_hyp3) <- c("Standardized Beta", "Beta", "Standard Error", "t value", "p value")
+
+```
+
+
+
+
+```{r table for regression 3, echo = FALSE}
+
+tabReg3 <- subset(apa_hyp3$table, select = -term)
+
+tabReg3 <- tabReg3 %>%
+        mutate(`Standardised Beta` =round(tab_hyp3$`Standardized Beta`, digits = 2),
+              .before=estimate)
+rownames(tabReg3) <- c("Intercept", "Country - Chile", "Country - Hungary", "DASS depression", "DASS anxiety", "DASS stress", "Age", "Gender - Male", "Gender - Other")
+
+tabReg3 %>%
+  kable(caption = "Coefficients for the multiple regression model of psychological distress on climate anxiety as measured by the Climate Change Anxiety scale") %>%
+  kable_styling()
+```
+
